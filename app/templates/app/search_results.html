@@ -1,0 +1,57 @@
+{% extends 'app/base.html' %}
+
+{% block content %}
+<div class="d-flex align-items-center mb-4">
+    <a href="/" class="text-muted me-3"><i class="bi bi-arrow-left"></i> Назад к поиску</a>
+    <h2 class="mb-0">Результаты поиска</h2>
+</div>
+
+{% if flights %}
+    <p class="text-muted mb-4">Найдено {{ flights|length }} рейсов</p>
+    
+    {% for flight in flights %}
+    <div class="flight-card">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <div class="d-flex align-items-center mb-3">
+                    <h5 class="mb-0 me-3">{{ flight.flight_number }}</h5>
+                    <span class="badge bg-success">Прямой</span>
+                </div>
+                
+                <div class="row">
+                    <div class="col-5">
+                        <strong>{{ flight.departure_time|date:"H:i" }}</strong><br>
+                        <span class="text-muted">{{ flight.origin.city }} ({{ flight.origin.code }})</span><br>
+                        <small>{{ flight.departure_time|date:"d M, D" }}</small>
+                    </div>
+                    <div class="col-2 text-center">
+                        <div style="border-top: 2px solid #ddd; margin-top: 12px;"></div>
+                        <small class="text-muted">{{ flight.duration }}</small>
+                    </div>
+                    <div class="col-5 text-end">
+                        <strong>{{ flight.arrival_time|date:"H:i" }}</strong><br>
+                        <span class="text-muted">{{ flight.destination.city }} ({{ flight.destination.code }})</span><br>
+                        <small>{{ flight.arrival_time|date:"d M, D" }}</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 text-end">
+                <div class="price-new mb-2">{{ flight.price }} ₽</div>
+                <a href="{% url 'book_flight' flight.id %}" class="btn btn-primary">
+                    Забронировать
+                </a>
+                <p class="text-muted small mt-2">Осталось {{ flight.available_seats }} мест</p>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+    
+{% else %}
+    <div class="text-center py-5">
+        <i class="bi bi-emoji-frown" style="font-size: 48px; color: #ccc;"></i>
+        <h4 class="mt-3">Рейсы не найдены</h4>
+        <p class="text-muted">Попробуйте изменить параметры поиска</p>
+        <a href="/" class="btn btn-primary mt-3">Новый поиск</a>
+    </div>
+{% endif %}
+{% endblock %}

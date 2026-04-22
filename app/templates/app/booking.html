@@ -1,0 +1,97 @@
+{% extends 'app/base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="search-box">
+            <h3 class="mb-4">Бронирование билета</h3>
+            
+            <div class="mb-4 p-3" style="background: var(--light-blue); border-radius: 8px;">
+                <h5>{{ flight.flight_number }}</h5>
+                <div class="row mt-2">
+                    <div class="col-6">
+                        <small class="text-muted">Откуда</small>
+                        <strong>{{ flight.origin.city }}</strong>
+                    </div>
+                    <div class="col-6">
+                        <small class="text-muted">Куда</small>
+                        <strong>{{ flight.destination.city }}</strong>
+                    </div>
+                </div>
+                <div class="row mt-2">
+                    <div class="col-6">
+                        <small class="text-muted">Вылет</small>
+                        <strong>{{ flight.departure_time|date:"d M, H:i" }}</strong>
+                    </div>
+                    <div class="col-6">
+                        <small class="text-muted">Прилет</small>
+                        <strong>{{ flight.arrival_time|date:"d M, H:i" }}</strong>
+                    </div>
+                </div>
+            </div>
+            
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label">Ваше имя</label>
+                    <input type="text" name="passenger_name" class="form-control search-input" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" name="email" class="form-control search-input" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Телефон</label>
+                    <input type="tel" name="phone" class="form-control search-input" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Количество пассажиров</label>
+                    <input type="number" 
+                           name="passengers" 
+                           id="passengersInput" 
+                           class="form-control search-input" 
+                           min="1" 
+                           max="{{ flight.available_seats }}" 
+                           value="1" 
+                           required>
+                </div>
+                
+                <div class="alert alert-info">
+                    <strong>Итого к оплате:</strong> 
+                    <span id="totalPriceDisplay">{{ flight.price }}</span> ₽
+                </div>
+                
+                <input type="hidden" id="flightPriceValue" value="{{ flight.price|floatformat:'0' }}">
+                <input type="hidden" name="total_price" id="totalPriceInput" value="{{ flight.price }}">
+                
+                <button type="submit" class="btn btn-primary w-100 py-3">
+                    Забронировать за <span id="buttonPriceDisplay">{{ flight.price }}</span> ₽
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    document.addEventListener('DOMContentLoaded', function() {
+        var flightPrice = parseInt(document.getElementById('flightPriceValue').value, 10);
+        var passengersInput = document.getElementById('passengersInput');
+        var totalDisplay = document.getElementById('totalPriceDisplay');
+        var buttonDisplay = document.getElementById('buttonPriceDisplay');
+        var totalInput = document.getElementById('totalPriceInput');
+        
+        if (passengersInput) {
+            function updatePrice() {
+                var passengers = parseInt(passengersInput.value, 10) || 1;
+                var total = flightPrice * passengers;
+                totalDisplay.textContent = total;
+                buttonDisplay.textContent = total;
+                totalInput.value = total;
+            }
+            
+            passengersInput.addEventListener('input', updatePrice);
+            updatePrice();
+        }
+    });
+</script>
+{% endblock %}

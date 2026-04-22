@@ -1,0 +1,108 @@
+{% extends 'app/base.html' %}
+
+{% block content %}
+<h1 style="font-size: 42px; font-weight: 700; margin: 30px 0 10px;">
+    Тут покупают дешёвые <span style="color: var(--primary-blue);">авиабилеты</span>
+</h1>
+
+<div class="search-box">
+    <form method="get" action="{% url 'search_flights' %}" id="searchForm">
+        <div class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label text-muted">Откуда</label>
+                <select class="form-select search-input" name="origin">
+                    <option value="">Любой город</option>
+                    {% for airport in airports %}
+                        <option value="{{ airport.code }}">{{ airport.city }} ({{ airport.code }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label text-muted">Куда</label>
+                <select class="form-select search-input" name="destination">
+                    <option value="">Любой город</option>
+                    {% for airport in airports %}
+                        <option value="{{ airport.code }}">{{ airport.city }} ({{ airport.code }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label text-muted">Туда</label>
+                <input type="date" name="date" class="form-control search-input" value="{{ today|date:'Y-m-d' }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label text-muted">Обратно</label>
+                <input type="date" name="return_date" class="form-control search-input" placeholder="Необязательно">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label text-muted">Пассажиры</label>
+                <select class="form-select search-input" name="passengers">
+                    <option value="1">1 пассажир, эконом</option>
+                    <option value="2">2 пассажира, эконом</option>
+                    <option value="3">3 пассажира, эконом</option>
+                    <option value="4">4 пассажира, эконом</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="text-center mt-4">
+            <button type="submit" class="btn btn-primary btn-lg px-5">
+                <i class="bi bi-search"></i> Найти билеты
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- БЛИЖАЙШИЕ РЕЙСЫ -->
+{% if all_flights %}
+<div style="margin-top: 40px;">
+    <h2 style="font-size: 28px; font-weight: 700; margin-bottom: 20px;">
+        <i class="bi bi-airplane"></i> Доступные рейсы
+    </h2>
+    
+    {% for flight in all_flights %}
+    <div class="flight-card">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <div class="d-flex align-items-center mb-3">
+                    <h5 class="mb-0 me-3">{{ flight.flight_number }}</h5>
+                    <span class="badge bg-success">Прямой</span>
+                </div>
+                
+                <div class="row">
+                    <div class="col-5">
+                        <strong>{{ flight.departure_time|date:"H:i" }}</strong><br>
+                        <span class="text-muted">{{ flight.origin.city }} ({{ flight.origin.code }})</span><br>
+                        <small>{{ flight.departure_time|date:"d M, D" }}</small>
+                    </div>
+                    <div class="col-2 text-center">
+                        <div style="border-top: 2px solid #ddd; margin-top: 12px;"></div>
+                        <small class="text-muted">{{ flight.duration }}</small>
+                    </div>
+                    <div class="col-5 text-end">
+                        <strong>{{ flight.arrival_time|date:"H:i" }}</strong><br>
+                        <span class="text-muted">{{ flight.destination.city }} ({{ flight.destination.code }})</span><br>
+                        <small>{{ flight.arrival_time|date:"d M, D" }}</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 text-end">
+                <div class="price-new mb-2">{{ flight.price }} ₽</div>
+                <a href="{% url 'book_flight' flight.id %}" class="btn btn-primary">
+                    Забронировать
+                </a>
+                <p class="text-muted small mt-2">Осталось {{ flight.available_seats }} мест</p>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div style="margin-top: 40px; text-align: center; padding: 40px; background: white; border-radius: 12px;">
+    <i class="bi bi-calendar-x" style="font-size: 48px; color: #ccc;"></i>
+    <h4 style="margin-top: 16px; color: #666;">Нет доступных рейсов</h4>
+    <p class="text-muted">Добавьте рейсы через админ-панель</p>
+</div>
+{% endif %}
+
+{% endblock %}
